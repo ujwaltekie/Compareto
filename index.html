@@ -3,701 +3,2255 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Java compareTo() Cheat Sheet</title>
+<title>Java compareTo() — Interactive Cheat Sheet</title>
+<meta name="description" content="Learn Java's String.compareTo() with a step-by-step dry run lab, ASCII mini-lab, and a predict-the-output quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<script>
+  try {
+    var savedTheme = localStorage.getItem('ct-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  } catch (e) {}
+</script>
 <style>
+  /* ============ Design tokens ============ */
   :root {
-    /* Light Theme Palette */
-    --bg-page:        #f8fafc;
-    --bg-card:        #ffffff;
-    --bg-code:        #f1f5f9;
-    --border-color:   #e2e8f0;
-    
-    --text-main:      #0f172a;
-    --text-muted:     #64748b;
-    
-    --primary:        #4f46e5;
-    --primary-light:  #e0e7ff;
-    --primary-hover:  #4338ca;
-    
-    --success:        #10b981;
-    --success-light:  #d1fae5;
-    
-    --danger:         #ef4444;
-    --danger-light:   #fee2e2;
-    
-    --warning:        #f59e0b;
-    --warning-light:  #fef3c7;
+    --paper: #f6f1e7;
+    --paper-2: #efe8da;
+    --surface: #fffdf8;
+    --surface-2: #f9f4ea;
+    --ink: #1f1b16;
+    --muted: #6d6357;
+    --line: #e6dccb;
 
-    --font-main:      'Outfit', sans-serif;
-    --font-code:      'JetBrains Mono', monospace;
+    --brand: #c2410c;
+    --brand-2: #ea580c;
+    --brand-soft: #fde7d3;
+
+    --teal: #0f766e;
+    --teal-soft: #d9f0eb;
+    --gold: #b7791f;
+    --gold-soft: #fbeecb;
+    --green: #15803d;
+    --green-soft: #dcf3e2;
+    --red: #b91c1c;
+    --red-soft: #fbe0e0;
+
+    --code-bg: #1c1917;
+    --code-ink: #f6efe3;
+    --shadow: 0 22px 48px -30px rgba(61, 42, 12, 0.5);
+
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-body: 'Outfit', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  [data-theme="dark"] {
+    --paper: #141210;
+    --paper-2: #1a1714;
+    --surface: #211d19;
+    --surface-2: #27221d;
+    --ink: #f5ede1;
+    --muted: #b3a696;
+    --line: #3a332b;
+
+    --brand: #fb923c;
+    --brand-2: #fdba74;
+    --brand-soft: #3a2414;
+
+    --teal: #5eead4;
+    --teal-soft: #12312d;
+    --gold: #fcd34d;
+    --gold-soft: #3a2c10;
+    --green: #86efac;
+    --green-soft: #17351f;
+    --red: #fca5a5;
+    --red-soft: #3a1b1b;
+
+    --code-bg: #0e0c0a;
+    --code-ink: #f6efe3;
+    --shadow: 0 22px 48px -30px rgba(0, 0, 0, 0.75);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  [hidden] { display: none !important; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
   }
 
   body {
-    background-color: var(--bg-page);
-    color: var(--text-main);
-    font-family: var(--font-main);
-    line-height: 1.6;
-    padding: 40px 20px;
+    font-family: var(--font-body);
+    background:
+      radial-gradient(900px 500px at 100% -5%, rgba(234, 88, 12, 0.10), transparent 65%),
+      radial-gradient(800px 500px at -10% 30%, rgba(15, 118, 110, 0.08), transparent 70%),
+      var(--paper);
+    background-attachment: fixed;
+    color: var(--ink);
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
 
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
+  ::selection { background: var(--brand-soft); color: var(--ink); }
+
+  a { color: var(--brand); }
+
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
-  /* Header */
-  header {
-    text-align: center;
-    margin-bottom: 40px;
-  }
-
-  header h1 {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-bottom: 10px;
-    letter-spacing: -0.02em;
-  }
-
-  header h1 span {
-    color: var(--primary);
-    background: var(--primary-light);
-    padding: 4px 12px;
-    border-radius: 8px;
-  }
-
-  header p {
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  /* Typography */
-  h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--primary);
-  }
-
-  h3 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-    margin-top: 24px;
-    color: var(--text-main);
-  }
-
-  p {
-    margin-bottom: 16px;
-  }
-
-  /* Cards */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 32px;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  }
-
-  /* Code Blocks */
   code {
-    font-family: var(--font-code);
-    font-size: 0.9em;
-    background: var(--bg-code);
-    padding: 2px 6px;
-    border-radius: 4px;
-    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: var(--brand);
     font-weight: 500;
   }
 
-  pre {
-    background: var(--bg-code);
-    padding: 16px;
-    border-radius: 12px;
+  pre code { background: none; border: 0; padding: 0; color: inherit; white-space: pre; }
+
+  h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; }
+
+  p { margin-bottom: 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  .skip-link {
+    position: absolute; left: 16px; top: -80px;
+    background: var(--brand); color: #fff;
+    padding: 10px 16px; border-radius: 10px; z-index: 100;
+    font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 16px; }
+
+  /* ============ Progress + nav ============ */
+  .scroll-progress {
+    position: fixed; inset: 0 0 auto 0; height: 3px;
+    z-index: 90; background: transparent; pointer-events: none;
+  }
+  .scroll-progress span {
+    display: block; height: 100%; width: 100%;
+    transform: scaleX(0); transform-origin: 0 50%;
+    background: linear-gradient(90deg, var(--brand-2), var(--gold), var(--teal));
+    transition: transform 0.08s linear;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 80;
+    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  }
+
+  .nav {
+    max-width: 1180px; margin: 0 auto;
+    display: flex; align-items: center; gap: 18px;
+    padding: 12px 20px;
+  }
+
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+    font-family: var(--font-display); font-weight: 700;
+    letter-spacing: -0.02em; white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 34px; height: 34px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand-2), var(--brand));
+    color: #fff; font-family: var(--font-mono);
+    font-size: 1rem; font-weight: 700;
+    box-shadow: 0 6px 14px -8px rgba(194, 65, 12, 0.9);
+  }
+
+  .brand b { font-family: var(--font-mono); font-size: 0.86em; font-weight: 600; }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 2px;
+    margin-left: auto;
+  }
+
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.86rem; font-weight: 500;
+    padding: 7px 11px; border-radius: 99px;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .nav-links a:hover { color: var(--ink); background: var(--surface-2); }
+  .nav-links a.active { color: var(--brand); background: var(--brand-soft); }
+
+  .theme-toggle {
+    flex: none; width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+  }
+  .theme-toggle:hover { transform: translateY(-2px); border-color: var(--brand); }
+  .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .theme-toggle .icon-moon { display: none; }
+  [data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+  [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+  /* ============ Hero ============ */
+  .hero {
+    max-width: 1180px; margin: 0 auto;
+    padding: 30px 20px 12px;
+  }
+
+  .hero-panel {
+    position: relative; overflow: hidden;
+    border-radius: 30px;
+    padding: clamp(28px, 5vw, 58px);
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.045), transparent 45%),
+      linear-gradient(145deg, #221e19 0%, #141210 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.85);
+    color: #f5ede1;
+  }
+
+  .hero-panel::before,
+  .hero-panel::after {
+    content: ""; position: absolute; border-radius: 50%;
+    pointer-events: none; filter: blur(10px);
+  }
+  .hero-panel::before {
+    width: 520px; height: 520px; top: -240px; right: -140px;
+    background: radial-gradient(circle, rgba(249, 115, 22, 0.38), transparent 68%);
+  }
+  .hero-panel::after {
+    width: 480px; height: 480px; bottom: -280px; left: -180px;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.26), transparent 68%);
+  }
+
+  .hero-grid {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(28px, 5vw, 60px); align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--font-mono); font-size: 0.7rem;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: #fdba74; margin-bottom: 18px;
+  }
+  .hero-eyebrow::before {
+    content: ""; width: 28px; height: 2px; background: currentColor;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.1rem, 10.5vw, 4.5rem);
+    font-weight: 800; letter-spacing: -0.045em;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(115deg, #fdba74 0%, #fb923c 45%, #f472b6 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    color: #d8cdbf; font-size: clamp(1rem, 1.5vw, 1.12rem);
+    max-width: 54ch; margin-bottom: 24px;
+  }
+
+  .verdict-chips {
+    display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 26px;
+  }
+
+  .vchip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e9dfd2; font-size: 0.8rem;
+  }
+  .vchip b { font-family: var(--font-mono); font-size: 0.85rem; }
+  .vchip i {
+    width: 7px; height: 7px; border-radius: 50%; flex: none;
+  }
+  .vchip.neg i { background: #2dd4bf; }
+  .vchip.zero i { background: #86efac; }
+  .vchip.pos i { background: #fbbf24; }
+  .vchip.neg b { color: #5eead4; }
+  .vchip.zero b { color: #86efac; }
+  .vchip.pos b { color: #fcd34d; }
+
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .hero-note {
+    color: #9c9184; font-size: 0.78rem; margin-top: 18px;
+  }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 20px; border-radius: 12px;
+    font-family: var(--font-body); font-size: 0.92rem; font-weight: 600;
+    border: 1.5px solid transparent; cursor: pointer; text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #f97316, #c2410c);
+    color: #fff;
+    box-shadow: 0 12px 24px -14px rgba(194, 65, 12, 0.9);
+  }
+  .btn-primary:hover { box-shadow: 0 16px 30px -14px rgba(194, 65, 12, 0.95); }
+
+  .btn-ghost {
+    background: transparent; color: #f5ede1;
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); }
+
+  .btn-soft {
+    background: var(--surface); color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn-soft:hover { border-color: var(--brand); color: var(--brand); }
+
+  .btn:disabled {
+    opacity: 0.5; cursor: not-allowed; transform: none;
+    box-shadow: none;
+  }
+
+  /* ============ Hero art ============ */
+  .hero-art { position: relative; justify-self: end; width: 100%; max-width: 440px; padding-top: 28px; }
+
+  .sticker {
+    position: absolute; top: 0; right: 14px; z-index: 3;
+    background: #fbbf24; color: #1c1917;
+    font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 7px 11px; border-radius: 8px; line-height: 1;
+    transform: rotate(3deg);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .code-card {
+    background: #0d0b09;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.85);
+    transform: rotate(-1.4deg);
+    transition: transform 0.3s ease;
+  }
+  .hero-art:hover .code-card { transform: rotate(0deg); }
+
+  .code-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-mono); font-size: 0.68rem;
+    color: #9a9184; letter-spacing: 0.06em;
+  }
+
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: #3f3a34; }
+  .dots i:nth-child(1) { background: #f87171; }
+  .dots i:nth-child(2) { background: #fbbf24; }
+  .dots i:nth-child(3) { background: #4ade80; }
+
+  .code-card pre {
+    margin: 0; padding: 18px 18px 10px;
+    font-family: var(--font-mono); font-size: 0.82rem;
+    line-height: 1.85; color: #f6efe3; overflow-x: auto;
+  }
+
+  .tok-kw { color: #fdba74; }
+  .tok-str { color: #86efac; }
+  .tok-num { color: #fcd34d; }
+  .tok-fn { color: #7dd3fc; }
+  .tok-cm { color: #8b8175; }
+
+  .code-out {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 18px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+  .code-out-label {
+    font-family: var(--font-mono); font-size: 0.62rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: #8f8577;
+  }
+  .code-out-num {
+    font-family: var(--font-mono); font-size: 1.7rem; font-weight: 700;
+    color: #fdba74; margin-left: auto; line-height: 1;
+  }
+  .code-out-note { font-family: var(--font-mono); font-size: 0.66rem; color: #8f8577; }
+
+  .char-strip {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    margin-top: 18px; padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    transform: rotate(0.7deg);
+  }
+  .cs-label {
+    font-family: var(--font-mono); font-size: 0.6rem; color: #9c9184;
+    text-transform: uppercase; letter-spacing: 0.1em; margin-right: 5px;
+  }
+  .cs-cell {
+    width: 30px; height: 34px; display: grid; place-items: center;
+    border-radius: 7px; background: rgba(255, 255, 255, 0.08);
+    font-family: var(--font-mono); font-size: 0.82rem; color: #e8ded0;
+  }
+  .cs-cell.hot { background: #ea580c; color: #fff; font-weight: 700; }
+  .cs-cell.cool { background: #0f766e; color: #eafffb; font-weight: 700; }
+  .cs-vs { font-family: var(--font-mono); font-size: 0.6rem; color: #9c9184; margin: 0 3px; }
+
+  /* ============ Sections ============ */
+  .section {
+    max-width: 1120px; margin: 0 auto;
+    padding: 48px 20px 4px;
+  }
+  .section:last-of-type { padding-bottom: 20px; }
+
+  .section-head { margin-bottom: 26px; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--brand); margin-bottom: 10px;
+  }
+  .eyebrow::before { content: ""; width: 24px; height: 2px; background: currentColor; }
+
+  .section h2 {
+    font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+    letter-spacing: -0.025em; margin-bottom: 10px;
+  }
+
+  .lede { color: var(--muted); max-width: 68ch; font-size: 1.02rem; }
+
+  /* ============ Cards + layout ============ */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: clamp(20px, 3vw, 30px);
+    box-shadow: var(--shadow);
+  }
+
+  .card h3 { font-size: 1.18rem; margin-bottom: 10px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+  .hero-grid > *, .split > *, .grid-2 > *, .grid-3 > *, .lab-inputs > *, .ascii-inputs > * { min-width: 0; }
+  .hero-art, .code-card { min-width: 0; }
+  .grid-2 + .grid-3, .grid-3 + .card, .card + .card, .grid-2 + .card { margin-top: 16px; }
+
+  .split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(20px, 4vw, 40px); align-items: start; }
+
+  /* ============ Outcomes ============ */
+  .outcome-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-top: 4px solid var(--line); border-radius: 16px;
+    padding: 20px 20px 18px; box-shadow: var(--shadow);
+  }
+  .outcome-card.neg { border-top-color: var(--teal); }
+  .outcome-card.zero { border-top-color: var(--green); }
+  .outcome-card.pos { border-top-color: var(--gold); }
+
+  .outcome-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .outcome-top .big { font-family: var(--font-mono); font-size: 1.7rem; font-weight: 700; line-height: 1; }
+  .outcome-card.neg .big { color: var(--teal); }
+  .outcome-card.zero .big { color: var(--green); }
+  .outcome-card.pos .big { color: var(--gold); }
+
+  .pill {
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 4px 9px; border-radius: 99px;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  }
+
+  .outcome-card p { font-size: 0.95rem; margin-bottom: 12px; }
+  .outcome-card p b { display: block; font-weight: 600; }
+  .outcome-card p span { color: var(--muted); font-size: 0.85rem; }
+
+  .micro-eq {
+    font-family: var(--font-mono); font-size: 0.74rem;
+    background: var(--surface-2); border: 1px dashed var(--line);
+    border-radius: 8px; padding: 7px 10px; color: var(--muted);
+    overflow-x: auto; white-space: nowrap;
+  }
+  .micro-eq b { color: var(--ink); }
+
+  /* ============ Steps / formulas ============ */
+  .step-card {
+    position: relative; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+  }
+  .step-num {
+    position: absolute; top: 10px; right: 18px;
+    font-family: var(--font-display); font-size: 3.4rem; font-weight: 800;
+    line-height: 1; color: var(--line); opacity: 0.85; pointer-events: none;
+  }
+  .step-card h3 { padding-right: 48px; }
+  .step-card p { color: var(--muted); font-size: 0.95rem; }
+  .step-card p b { color: var(--ink); font-weight: 600; }
+
+  .formula {
+    font-family: var(--font-mono); font-size: 0.82rem;
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px 13px; margin-top: 14px;
+    overflow-x: auto; white-space: nowrap; color: var(--brand);
+  }
+
+  /* ============ Callouts ============ */
+  .callout {
+    display: flex; gap: 13px; align-items: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: 14px; padding: 15px 17px;
+    margin-top: 16px;
+  }
+  .callout .ic { font-size: 1.15rem; line-height: 1.4; flex: none; }
+  .callout p { margin: 0; font-size: 0.92rem; }
+  .callout.tip { border-left-color: var(--gold); background: var(--gold-soft); }
+  .callout.info { border-left-color: var(--teal); background: var(--teal-soft); }
+  .callout.warn { border-left-color: var(--red); background: var(--red-soft); }
+
+  /* ============ Mini code ============ */
+  .mini-code {
+    background: var(--code-bg); color: var(--code-ink);
+    font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.75;
+    border-radius: 12px; padding: 14px 16px;
+    overflow-x: auto; margin: 12px 0;
+    white-space: pre;
+  }
+  .mini-code .cm { color: #9a9184; }
+  .mini-code .kw { color: #fdba74; }
+  .mini-code .str { color: #86efac; }
+  .mini-code .num { color: #fcd34d; }
+  .mini-code .out { color: #7dd3fc; }
+
+  .eq {
+    font-family: var(--font-mono); font-size: 0.82rem;
+    color: var(--teal); font-weight: 500;
+  }
+  mark {
+    background: var(--gold-soft); color: var(--ink);
+    padding: 0 4px; border-radius: 5px;
+    font-family: var(--font-mono); font-weight: 600;
+  }
+
+  /* ============ Dry run lab ============ */
+  .lab {
+    background:
+      radial-gradient(700px 280px at 90% -20%, var(--brand-soft), transparent 70%),
+      var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(20px, 3.4vw, 32px);
+    box-shadow: var(--shadow);
+  }
+
+  .lab-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .lab-top h3 { font-size: 1.3rem; margin-bottom: 4px; }
+  .lab-top p { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+  .lab-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field label {
+    display: block; font-family: var(--font-mono); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%; padding: 11px 13px;
+    background: var(--surface-2); color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 11px;
+    font-family: var(--font-mono); font-size: 1rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus {
+    outline: none; border-color: var(--brand);
+    box-shadow: 0 0 0 4px var(--brand-soft);
+  }
+
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 14px; }
+  .presets .label {
+    font-family: var(--font-mono); font-size: 0.64rem;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted);
+    margin-right: 2px;
+  }
+  .preset {
+    font-family: var(--font-mono); font-size: 0.73rem;
+    padding: 5px 10px; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--muted); cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .preset:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  .dry-board {
+    position: relative;
+    background: var(--surface-2);
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 18px;
     overflow-x: auto;
-    font-family: var(--font-code);
-    font-size: 0.95em;
-    color: var(--text-main);
-    border: 1px solid var(--border-color);
-    margin-bottom: 16px;
   }
 
-  pre code {
+  .dry-rows {
+    display: flex; flex-direction: column; gap: 2px;
+    width: max-content; max-width: 100%;
+  }
+
+  .dry-legend {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono); font-size: 0.6rem;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  .dry-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dry-legend i {
+    width: 9px; height: 9px; border-radius: 3px; border: 1px solid var(--line);
+  }
+  .dry-legend .lg-active { background: var(--brand-soft); border-color: var(--brand); }
+  .dry-legend .lg-match { background: var(--green-soft); border-color: var(--green); }
+  .dry-legend .lg-diff { background: var(--red-soft); border-color: var(--red); }
+
+  .str-row { display: flex; align-items: center; gap: 12px; padding: 5px 0; }
+  .str-tag {
+    flex: none; width: 26px;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+    color: var(--muted);
+  }
+  .chars { display: flex; flex-wrap: wrap; gap: 6px; min-height: 58px; align-items: center; }
+
+  .char {
+    position: relative; width: 46px; height: 58px; flex: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    transition: background 0.18s, border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+  }
+  .char .glyph { font-family: var(--font-mono); font-size: 1.12rem; font-weight: 600; line-height: 1; }
+  .char .code { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); margin-top: 3px; }
+
+  .char.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: 0 0 0 4px var(--brand-soft);
+    transform: translateY(-3px);
+  }
+  .char.active .glyph { color: var(--brand); }
+
+  .char.match {
+    border-color: var(--green);
+    border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+    background: var(--green-soft);
+  }
+  .char.match .glyph { color: var(--green); }
+
+  .char.diff-a {
+    border-color: var(--red); background: var(--red-soft);
+    box-shadow: 0 0 0 3px var(--red-soft); transform: translateY(-2px);
+  }
+  .char.diff-a .glyph { color: var(--red); }
+  .char.diff-b {
+    border-color: var(--teal); background: var(--teal-soft);
+    box-shadow: 0 0 0 3px var(--teal-soft); transform: translateY(-2px);
+  }
+  .char.diff-b .glyph { color: var(--teal); }
+
+  .end-chip {
+    height: 34px; display: inline-flex; align-items: center;
+    padding: 0 10px; margin-left: 4px;
+    border: 1.5px dashed var(--line); border-radius: 8px;
+    font-family: var(--font-mono); font-size: 0.62rem;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
     background: transparent;
-    padding: 0;
-    color: inherit;
-    font-weight: 400;
-  }
-  
-  .output-box {
-    background: #1e293b;
-    color: #f8fafc;
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-family: var(--font-code);
-    font-size: 0.95em;
-    margin-top: 8px;
-    margin-bottom: 16px;
-    display: inline-block;
-    min-width: 100px;
-    text-align: center;
   }
 
-  .output-label {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    font-weight: 700;
-    margin-bottom: 4px;
-    display: block;
+  .lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 16px; }
+  .step-chip {
+    font-family: var(--font-mono); font-size: 0.74rem;
+    padding: 6px 11px; border-radius: 99px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    color: var(--muted); margin-left: auto;
   }
 
-  /* Tables */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--border-color);
+  .dry-verdict {
+    display: none; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin-top: 14px; padding: 15px 18px;
+    border: 1.5px solid var(--line); border-radius: 14px;
+    background: var(--surface);
   }
-
-  th, td {
-    padding: 14px 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--border-color);
+  .dry-verdict.show { display: flex; }
+  .dry-verdict .big {
+    font-family: var(--font-mono); font-size: 2rem; font-weight: 700; line-height: 1;
+    min-width: 46px;
   }
+  .dry-verdict.neg .big { color: var(--teal); }
+  .dry-verdict.zero .big { color: var(--green); }
+  .dry-verdict.pos .big { color: var(--gold); }
+  .dry-verdict .vd-text { font-size: 0.92rem; }
+  .dry-verdict .vd-text b { display: block; }
 
-  th {
-    background-color: var(--bg-code);
-    font-weight: 600;
-    color: var(--text-main);
+  .dry-log {
+    margin-top: 14px; padding: 14px 16px;
+    background: var(--code-bg); color: var(--code-ink);
+    border-radius: 14px;
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7;
+    min-height: 74px; max-height: 172px; overflow-y: auto;
   }
+  .dry-log p { margin: 0 0 6px; }
+  .dry-log p:last-child { margin-bottom: 0; }
+  .dry-log .ok { color: #86efac; }
+  .dry-log .no { color: #fca5a5; }
+  .dry-log .muted { color: #a8a29e; }
+  .dry-log .eq { color: #fcd34d; }
 
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  /* Example Grid */
-  .example-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
-  }
-
+  /* ============ Example cards ============ */
   .example-card {
-    background: var(--bg-page);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 20px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
   }
-
   .example-card h4 {
-    margin-bottom: 12px;
-    color: var(--text-main);
-    font-weight: 600;
+    font-size: 0.98rem; font-weight: 700; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .example-card h4 .n {
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.08em; color: var(--brand);
+    background: var(--brand-soft); padding: 2px 7px; border-radius: 5px;
+  }
+  .example-card .why { color: var(--muted); font-size: 0.86rem; margin: 8px 0 12px; }
+  .example-card .why code { white-space: normal; }
+  .example-card .mini-code { margin: 0 0 8px; font-size: 0.75rem; padding: 12px 13px; }
+  .result-line {
+    display: flex; align-items: center; gap: 9px;
+    margin-top: auto; padding-top: 10px;
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted);
+    border-top: 1px dashed var(--line);
+  }
+  .result-line b {
+    font-size: 1.15rem; color: var(--ink); margin-left: auto;
+  }
+  .result-line b.neg { color: var(--teal); }
+  .result-line b.zero { color: var(--green); }
+  .result-line b.pos { color: var(--gold); }
+
+  /* ============ ASCII lab ============ */
+  .ascii-lab { display: flex; flex-direction: column; gap: 14px; }
+
+  .ascii-inputs { display: flex; align-items: flex-end; gap: 10px; }
+  .ascii-inputs .field { flex: 1; }
+  .ascii-inputs input { text-align: center; font-size: 1.3rem; font-weight: 600; }
+
+  .ascii-readout {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface-2); border: 1px dashed var(--line);
+    border-radius: 14px; padding: 16px;
+  }
+  .ascii-char {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-width: 56px;
+  }
+  .ascii-char .g {
+    font-family: var(--font-mono); font-size: 1.7rem; font-weight: 700; line-height: 1.1;
+  }
+  .ascii-char .c { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); }
+  .ascii-op { font-family: var(--font-mono); color: var(--muted); font-size: 1rem; }
+  .ascii-eq {
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
+    padding: 8px 12px; border-radius: 9px;
+    background: var(--code-bg); color: var(--code-ink);
+  }
+  .ascii-eq b { color: #fcd34d; }
+
+  .ascii-note {
+    font-size: 0.86rem; color: var(--muted); text-align: center;
+    min-height: 2.6em;
   }
 
-  /* Notice Box */
-  .notice-box {
-    background: var(--warning-light);
-    border-left: 4px solid var(--warning);
-    padding: 16px;
-    border-radius: 0 8px 8px 0;
-    margin: 20px 0;
+  .ascii-picks {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 6px;
   }
-
-  .notice-box p {
-    margin-bottom: 0;
-    color: #92400e;
+  .picks-label {
+    font-family: var(--font-mono); font-size: 0.62rem;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted);
+    margin-right: 2px;
   }
-
-  /* Memory Trick Flowchart */
-  .flowchart {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background: var(--bg-page);
-    padding: 30px;
-    border-radius: 12px;
-    border: 1px dashed var(--primary);
-    font-family: var(--font-code);
-    font-size: 0.95em;
-    font-weight: 500;
+  .quick-pick {
+    font-family: var(--font-mono); font-size: 0.72rem;
+    padding: 5px 9px; border-radius: 99px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    color: var(--muted); cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
   }
+  .quick-pick:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
 
-  .flow-node {
-    background: var(--bg-card);
-    padding: 10px 20px;
-    border-radius: 8px;
-    border: 2px solid var(--border-color);
-    text-align: center;
-    position: relative;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    z-index: 2;
+  .ascii-ranges {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
   }
-
-  .flow-node.action {
-    background: var(--primary-light);
-    color: var(--primary-hover);
-    border-color: var(--primary);
+  .ascii-ranges div {
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 9px; padding: 8px 6px; text-align: center;
   }
+  .ascii-ranges span {
+    display: block; font-family: var(--font-mono); font-size: 0.66rem;
+    color: var(--muted); margin-bottom: 2px;
+  }
+  .ascii-ranges b { font-family: var(--font-mono); font-size: 0.74rem; color: var(--brand); }
 
+  /* ============ Tables ============ */
+  .table-wrap {
+    overflow-x: auto; border: 1px solid var(--line);
+    border-radius: 14px; background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 380px; }
+  th {
+    background: var(--surface-2); text-align: left;
+    font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted);
+  }
+  th, td { padding: 11px 15px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td b { font-weight: 600; }
+  .mono { font-family: var(--font-mono); }
+  .num-cell { font-family: var(--font-mono); color: var(--brand); font-weight: 600; text-align: right; }
+  th.num-cell { color: var(--muted); }
+
+  /* ============ VS cards ============ */
+  .vs-card h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
+  .vs-tag {
+    font-family: var(--font-mono); font-size: 0.58rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 5px;
+    background: var(--brand-soft); color: var(--brand);
+  }
+  .vs-tag.blue { background: var(--teal-soft); color: var(--teal); }
+  .check-list { list-style: none; margin: 14px 0 0; }
+  .check-list li {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 7px 0; font-size: 0.92rem;
+    border-bottom: 1px dashed var(--line);
+  }
+  .check-list li:last-child { border-bottom: 0; }
+  .check-list .tick { color: var(--green); font-weight: 700; flex: none; }
+
+  /* ============ Exam flow ============ */
+  .exam-step {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 4px solid var(--brand); border-radius: 14px;
+    padding: 18px 20px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .exam-step .badge {
+    flex: none; font-family: var(--font-mono); font-size: 0.58rem; font-weight: 700;
+    letter-spacing: 0.09em; text-transform: uppercase;
+    background: var(--brand-soft); color: var(--brand);
+    padding: 4px 8px; border-radius: 6px; margin-top: 2px;
+  }
+  .exam-step h4 { font-size: 1rem; margin-bottom: 4px; }
+  .exam-step p { color: var(--muted); font-size: 0.88rem; }
+
+  .flow-map {
+    margin-top: 16px; padding: 20px;
+    background: var(--surface-2);
+    border: 1px dashed var(--line); border-radius: 18px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  .flow-pair {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 15px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .flow-q { font-size: 0.85rem; font-weight: 600; }
+  .flow-q span { color: var(--brand); font-family: var(--font-mono); margin-right: 3px; }
   .flow-arrow {
-    width: 2px;
-    height: 30px;
-    background: var(--border-color);
-    position: relative;
-    z-index: 1;
+    font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700;
+    color: var(--teal); letter-spacing: 0.08em;
+  }
+  .flow-out {
+    font-size: 0.82rem; color: var(--muted);
+    background: var(--surface-2); border-radius: 9px; padding: 9px 11px;
+    margin-top: auto;
+  }
+  .flow-out code { white-space: nowrap; }
+
+  .flow-note {
+    margin-top: 10px; font-size: 0.8rem; color: var(--muted);
+    font-family: var(--font-mono);
   }
 
-  .flow-arrow::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: -4px;
-    width: 0; 
-    height: 0; 
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 6px solid var(--border-color);
-  }
-  
-  .flow-label {
-    background: var(--bg-page);
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 0.8em;
-    color: var(--success);
-    font-weight: 700;
-    transform: translateY(-50%);
-    border: 1px solid var(--success-light);
-  }
-
-  .flow-label.no {
-    color: var(--danger);
-    border-color: var(--danger-light);
-  }
-
-  /* Accordion for Exam Questions */
+  /* ============ Accordion ============ */
   details {
-    background: var(--bg-page);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    margin-bottom: 10px;
     overflow: hidden;
   }
+  details:last-child { margin-bottom: 0; }
 
   summary {
-    padding: 16px 20px;
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: background 0.2s;
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 15px 18px;
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500;
+    transition: background 0.15s;
   }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary:hover {
-    background: var(--bg-code);
-  }
-
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--surface-2); }
   summary::after {
-    content: '+';
-    font-size: 1.5rem;
-    color: var(--primary);
-    font-weight: 400;
-    line-height: 1;
+    content: "+"; flex: none;
+    font-family: var(--font-body); font-size: 1.35rem; font-weight: 400;
+    color: var(--brand); line-height: 1;
+  }
+  details[open] summary::after { content: "−"; }
+  details[open] summary { background: var(--surface-2); border-bottom: 1px solid var(--line); }
+
+  .details-content { padding: 16px 18px; background: var(--surface); font-size: 0.92rem; }
+  .details-content p { margin-bottom: 8px; }
+  .answer-eq {
+    display: inline-block; margin-top: 4px;
+    font-family: var(--font-mono); font-size: 0.8rem;
+    background: var(--code-bg); color: var(--code-ink);
+    padding: 8px 12px; border-radius: 8px;
+  }
+  .answer-eq b { color: #fcd34d; }
+
+  /* ============ Quiz ============ */
+  .quiz-card {
+    background:
+      radial-gradient(600px 260px at 100% -10%, var(--gold-soft), transparent 70%),
+      var(--surface);
   }
 
-  details[open] summary::after {
-    content: '−';
+  .quiz-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .quiz-step, .quiz-score {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.04em;
+  }
+  .quiz-score {
+    color: var(--brand); background: var(--brand-soft);
+    padding: 4px 10px; border-radius: 99px;
   }
 
-  details[open] summary {
-    border-bottom: 1px solid var(--border-color);
+  .quiz-track {
+    height: 8px; border-radius: 99px; overflow: hidden;
+    background: var(--surface-2); border: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+  .quiz-fill {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--brand-2), var(--gold));
+    transition: width 0.35s ease;
   }
 
-  .details-content {
-    padding: 20px;
-    background: var(--bg-card);
+  .quiz-q {
+    font-family: var(--font-mono); font-size: 0.98rem; line-height: 1.8;
+    background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 13px; padding: 16px 18px; margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .quiz-q .q-label {
+    display: block; font-family: var(--font-body); font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .quiz-q b { color: var(--brand); font-weight: 600; }
+
+  .quiz-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+  .quiz-opt {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    padding: 13px 15px; border-radius: 13px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    color: var(--ink); font-family: var(--font-body); text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--brand); }
+  .quiz-opt .opt-sym { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 700; color: var(--brand); }
+  .quiz-opt .opt-name { font-weight: 600; font-size: 0.9rem; }
+  .quiz-opt .opt-sub { font-size: 0.72rem; color: var(--muted); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-opt.correct { border-color: var(--green); background: var(--green-soft); }
+  .quiz-opt.correct .opt-sym { color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); animation: shake 0.32s; }
+  .quiz-opt.wrong .opt-sym { color: var(--red); }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
   }
 
-  /* One Line Rule Box */
+  .feedback {
+    display: none; margin-top: 14px;
+    padding: 13px 16px; border-radius: 12px;
+    border: 1px solid var(--line); border-left: 4px solid var(--line);
+    background: var(--surface-2); font-size: 0.9rem;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { border-left-color: var(--green); background: var(--green-soft); }
+  .feedback.bad { border-left-color: var(--red); background: var(--red-soft); }
+  .feedback b { font-weight: 700; }
+
+  .quiz-next { margin-top: 16px; }
+
+  .quiz-final { text-align: center; padding: 18px 6px 6px; }
+  .quiz-final .final-num {
+    font-family: var(--font-mono); font-size: 2.6rem; font-weight: 700;
+    color: var(--brand); line-height: 1.1; margin: 6px 0 4px;
+  }
+  .quiz-final h4 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 6px; }
+  .quiz-final p { color: var(--muted); font-size: 0.94rem; max-width: 44ch; margin: 0 auto 16px; }
+
+  /* ============ Rule + footer ============ */
   .rule-box {
-    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
-    color: white;
-    padding: 32px;
-    border-radius: 16px;
-    text-align: center;
-    margin-top: 40px;
-    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+    margin-top: 44px; position: relative; overflow: hidden;
+    border-radius: 24px;
+    padding: clamp(30px, 5vw, 48px);
+    background:
+      radial-gradient(500px 300px at 100% 0%, rgba(249, 115, 22, 0.32), transparent 70%),
+      linear-gradient(140deg, #241f19, #141210);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f5ede1;
+    box-shadow: 0 30px 60px -35px rgba(0, 0, 0, 0.8);
   }
-
+  .rule-box .quote-mark {
+    position: absolute; top: 2px; left: 26px;
+    font-family: var(--font-display); font-size: 9rem; line-height: 1;
+    color: rgba(251, 146, 60, 0.18); pointer-events: none;
+  }
+  .rule-box .eyebrow { color: #fdba74; }
   .rule-box h2 {
-    color: white;
-    justify-content: center;
-    margin-bottom: 20px;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    color: #f5ede1; margin-bottom: 14px; position: relative;
   }
-
   .rule-box blockquote {
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1.5;
+    font-size: clamp(1rem, 2vw, 1.18rem);
+    line-height: 1.65; color: #d8cdbf; max-width: 72ch;
+    position: relative;
+  }
+  .rule-box blockquote b { color: #fdba74; font-weight: 600; }
+
+  footer {
+    max-width: 1120px; margin: 0 auto;
+    padding: 34px 20px 46px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    color: var(--muted); font-size: 0.82rem;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--brand); }
+
+  /* ============ Reveal ============ */
+  .js .reveal {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 980px) {
+    .nav-links { display: none; }
+    .theme-toggle { margin-left: auto; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-art { justify-self: start; max-width: 520px; margin-top: 6px; }
+    .split { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow-map { grid-template-columns: 1fr; }
   }
 
-  .badge {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    background: var(--success-light);
-    color: #065f46;
-    margin-bottom: 12px;
+  @media (max-width: 720px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .dry-legend { display: none; }
+    .lab-inputs { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .quiz-opt { flex-direction: row; align-items: center; gap: 10px; }
+    .quiz-opt .opt-sub { margin-left: auto; }
+    .step-chip { margin-left: 0; }
+    .hero { padding-left: 14px; padding-right: 14px; }
+    .hero-panel { border-radius: 24px; }
+    .section { padding-left: 16px; padding-right: 16px; }
   }
 
-  @media (max-width: 600px) {
-    .card {
-      padding: 24px 16px;
+  @media (max-width: 520px) {
+    .nav { padding: 10px 14px; gap: 10px; }
+    .brand span:last-child { display: none; }
+    .char { width: 40px; height: 52px; }
+    .char .glyph { font-size: 1rem; }
+    .char .code { font-size: 0.52rem; }
+    .chars { min-height: 52px; }
+    .ascii-inputs { flex-wrap: wrap; }
+    .exam-step { flex-direction: column; gap: 8px; }
+    .sticker { right: 6px; }
+    footer { padding-bottom: 34px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
     }
-    header h1 {
-      font-size: 2rem;
-    }
-    .example-grid {
-      grid-template-columns: 1fr;
-    }
+    .js .reveal { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="container">
-  
-  <header>
-    <h1>Java <span>compareTo()</span></h1>
-    <p>The ultimate cheat sheet for comparing Strings in Java. Learn the rules, ASCII logic, and exam shortcuts.</p>
-  </header>
+<a class="skip-link" href="#basics">Skip to content</a>
 
-  <section class="card">
-    <h2>What is compareTo()?</h2>
-    <p>The <code>compareTo()</code> method compares <b>two strings lexicographically (dictionary order)</b>.</p>
-    
-    <h3>Syntax</h3>
-    <pre><code>string1.compareTo(string2);</code></pre>
+<div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
 
-    <h3>Return Values</h3>
-    <table>
-      <tr>
-        <th>Return Value</th>
-        <th>Meaning</th>
-      </tr>
-      <tr>
-        <td><code>0</code></td>
-        <td>Both strings are exactly equal.</td>
-      </tr>
-      <tr>
-        <td>Negative (<code>&lt; 0</code>)</td>
-        <td><code>string1</code> comes before <code>string2</code>.</td>
-      </tr>
-      <tr>
-        <td>Positive (<code>&gt; 0</code>)</td>
-        <td><code>string1</code> comes after <code>string2</code>.</td>
-      </tr>
-    </table>
-  </section>
+<header class="topbar">
+  <div class="nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark">≠</span>
+      <span>Java <b>compareTo()</b></span>
+    </a>
+    <nav class="nav-links" aria-label="Page sections">
+      <a href="#basics">Basics</a>
+      <a href="#how">How it works</a>
+      <a href="#lab">Dry Run Lab</a>
+      <a href="#ascii">ASCII</a>
+      <a href="#vs">vs equals</a>
+      <a href="#tricks">Shortcuts</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#practice">Exam Qs</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path></svg>
+    </button>
+  </div>
+</header>
 
-  <section class="card">
-    <h2>How compareTo() Works</h2>
-    <p>It compares the strings <b>character by character</b> from left to right. There are <b>only two possible cases</b>:</p>
-    <ol style="padding-left: 20px; margin-bottom: 20px;">
-      <li><b style="color:var(--primary);">Different Characters:</b> The strings differ at some character → Compare <b>ASCII/Unicode values</b>.</li>
-      <li><b style="color:var(--primary);">String Ends:</b> One string is a prefix of the other → Compare <b>lengths</b>.</li>
-    </ol>
-  </section>
+<main id="top">
 
-  <section class="card">
-    <h2>Case 1: Compare Using ASCII Values</h2>
-    <p>If the first different character is found, Java immediately returns the difference of their ASCII values:</p>
-    <pre><code>ASCII(firstDifferentCharacterInString1) - ASCII(firstDifferentCharacterInString2)</code></pre>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-panel">
+      <div class="hero-grid">
+        <div>
+          <p class="hero-eyebrow">Java · String method · Exam ready</p>
+          <h1>Java<br><em>compareTo()</em></h1>
+          <p class="hero-sub">Two strings go in. One <b>int</b> comes out. Learn exactly how Java decides which string comes first — by watching the algorithm run, step by step.</p>
 
-    <div class="example-grid">
-      <div class="example-card">
-        <h4>Example 1</h4>
-        <pre><code>String s1 = "Apple";
-String s2 = "Ball";
-s1.compareTo(s2);</code></pre>
-        <p>Compare: <code>A</code> vs <code>B</code><br>
-        <code>65 - 66 = -1</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box">-1</div>
-      </div>
+          <div class="verdict-chips">
+            <span class="vchip neg"><i></i><b>&lt; 0</b> s1 comes first</span>
+            <span class="vchip zero"><i></i><b>0</b> strings are equal</span>
+            <span class="vchip pos"><i></i><b>&gt; 0</b> s1 comes later</span>
+          </div>
 
-      <div class="example-card">
-        <h4>Example 2</h4>
-        <pre><code>String s1 = "Cat";
-String s2 = "Car";
-s1.compareTo(s2);</code></pre>
-        <p>Compare: C=C, a=a, <code>t</code> vs <code>r</code><br>
-        <code>116 - 114 = 2</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box">2</div>
-      </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#lab">Open the Dry Run Lab <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#quiz">Test yourself</a>
+          </div>
+          <p class="hero-note">No installs. Built for <code style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fdba74">String.compareTo()</code>. Same idea powers sorting.</p>
+        </div>
 
-      <div class="example-card">
-        <h4>Example 3</h4>
-        <pre><code>String s1 = "Computer";
-String s2 = "Applications";
-s1.compareTo(s2);</code></pre>
-        <p>Compare: <code>C</code> vs <code>A</code><br>
-        <code>67 - 65 = 2</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box">2</div>
+        <div class="hero-art">
+          <div class="sticker">first mismatch wins</div>
+          <div class="code-card">
+            <div class="code-top">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>Compare.java</span>
+            </div>
+            <pre><code><span class="tok-kw">String</span> a = <span class="tok-str">"Cat"</span>;
+<span class="tok-kw">String</span> b = <span class="tok-str">"Car"</span>;
+
+a.<span class="tok-fn">compareTo</span>(b);   <span class="tok-cm">// ?</span></code></pre>
+            <div class="code-out">
+              <span class="code-out-label">returns</span>
+              <span class="code-out-num">+2</span>
+              <span class="code-out-note">'t' 116 − 'r' 114</span>
+            </div>
+          </div>
+          <div class="char-strip" aria-hidden="true">
+            <span class="cs-label">index 2</span>
+            <span class="cs-cell">C</span><span class="cs-cell">a</span><span class="cs-cell hot">t</span>
+            <span class="cs-vs">vs</span>
+            <span class="cs-cell">C</span><span class="cs-cell">a</span><span class="cs-cell cool">r</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Case 2: Compare Using Lengths</h2>
-    <p>If every compared character is the same <b>and one string ends</b>, Java compares the lengths.</p>
-    <pre><code>length(string1) - length(string2)</code></pre>
+  <!-- ================= BASICS ================= -->
+  <section class="section reveal" id="basics">
+    <div class="section-head">
+      <span class="eyebrow">01 · The basics</span>
+      <h2>The 30-second version</h2>
+      <p class="lede"><code>compareTo()</code> answers one question: which string comes first in dictionary order? It returns an <b>int</b>, not a boolean — and the sign of that int is the answer.</p>
+    </div>
 
-    <div class="example-grid">
+    <div class="card">
+      <div class="split">
+        <div>
+          <h3>What it does</h3>
+          <p><code>compareTo()</code> compares two strings <b>lexicographically</b> — the same way words are ordered in a dictionary.</p>
+          <p>Lexicographic ordering means Java walks through the strings from left to right, character by character, and stops as soon as it can decide which one comes first.</p>
+
+          <div class="callout tip">
+            <span class="ic" aria-hidden="true">💡</span>
+            <p><b>Exam focus:</b> the exact number rarely matters. What matters is whether the result is <b>negative</b>, <b>zero</b>, or <b>positive</b>.</p>
+          </div>
+        </div>
+        <div>
+          <h3>Syntax</h3>
+          <div class="mini-code">string1.compareTo(string2);
+
+<span class="cm">// returns an int</span></div>
+          <p style="font-size:.88rem;color:var(--muted)">Both strings are unchanged. The method only reports the order.</p>
+          <div class="callout warn">
+            <span class="ic" aria-hidden="true">⚠️</span>
+            <p>The result is <b>not always −1, 0 or 1</b>. Java returns the actual gap between characters, so <code>"Cat".compareTo("Car")</code> gives <b>2</b>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="outcome-card neg">
+        <div class="outcome-top"><span class="big">&lt; 0</span><span class="pill">negative</span></div>
+        <p><b>s1 comes before s2</b><span>s1 is earlier in dictionary order.</span></p>
+        <div class="micro-eq">"Apple".compareTo("Ball") → <b>−1</b></div>
+      </div>
+      <div class="outcome-card zero">
+        <div class="outcome-top"><span class="big">0</span><span class="pill">zero</span></div>
+        <p><b>Identical strings</b><span>Every character and both lengths match.</span></p>
+        <div class="micro-eq">"Java".compareTo("Java") → <b>0</b></div>
+      </div>
+      <div class="outcome-card pos">
+        <div class="outcome-top"><span class="big">&gt; 0</span><span class="pill">positive</span></div>
+        <p><b>s1 comes after s2</b><span>s1 is later in dictionary order.</span></p>
+        <div class="micro-eq">"Cat".compareTo("Car") → <b>2</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section class="section reveal" id="how">
+    <div class="section-head">
+      <span class="eyebrow">02 · The algorithm</span>
+      <h2>There are only two cases</h2>
+      <p class="lede">Java compares characters left to right. At the first difference it makes a decision, and it never looks back. If nothing differs, it compares lengths.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3>Different characters</h3>
+        <p>Find the <b>first position</b> where the characters differ, then subtract their ASCII / Unicode values. Everything after that position is ignored.</p>
+        <div class="formula">ASCII(s1[i]) − ASCII(s2[i])</div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3>One string ends</h3>
+        <p>If every compared character is equal and <b>one string runs out first</b>, Java compares the lengths. The shorter string comes first.</p>
+        <div class="formula">length(s1) − length(s2)</div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <span class="ic" aria-hidden="true">🧠</span>
+      <p><b>No third case.</b> If no character differs and both lengths are equal, the strings are identical — both rules give <b>0</b>. Ask “different character?” first, then “length difference?”.</p>
+    </div>
+  </section>
+
+  <!-- ================= LAB ================= -->
+  <section class="section reveal" id="lab">
+    <div class="section-head">
+      <span class="eyebrow">03 · Interactive</span>
+      <h2>Dry Run Lab</h2>
+      <p class="lede">Type any two strings and walk through the exact algorithm Java uses. Step forward one comparison at a time, or let it auto-play.</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-top">
+        <div>
+          <h3>Compare two strings</h3>
+          <p>Watch the pointer, the ASCII values, and the moment Java stops.</p>
+        </div>
+        <span class="pill">no compiler needed</span>
+      </div>
+
+      <div class="lab-inputs">
+        <div class="field">
+          <label for="drIn1">String 1 · s1</label>
+          <input id="drIn1" type="text" value="Cat" maxlength="26" autocomplete="off" spellcheck="false" aria-label="First string to compare">
+        </div>
+        <div class="field">
+          <label for="drIn2">String 2 · s2</label>
+          <input id="drIn2" type="text" value="Car" maxlength="26" autocomplete="off" spellcheck="false" aria-label="Second string to compare">
+        </div>
+      </div>
+
+      <div class="presets" aria-label="Example string pairs">
+        <span class="label">Try:</span>
+        <button class="preset" type="button" data-a="Cat" data-b="Car">Cat / Car</button>
+        <button class="preset" type="button" data-a="Apple" data-b="Ball">Apple / Ball</button>
+        <button class="preset" type="button" data-a="Book" data-b="Books">Book / Books</button>
+        <button class="preset" type="button" data-a="Micro" data-b="Microsoft">Micro / Microsoft</button>
+        <button class="preset" type="button" data-a="Java" data-b="Java">Java / Java</button>
+        <button class="preset" type="button" data-a="a" data-b="A">a / A</button>
+      </div>
+
+      <div class="dry-board">
+        <div class="dry-legend" aria-hidden="true">
+          <span><i class="lg-active"></i>comparing</span>
+          <span><i class="lg-match"></i>match</span>
+          <span><i class="lg-diff"></i>mismatch</span>
+        </div>
+        <div class="dry-rows">
+          <div class="str-row">
+            <span class="str-tag">s1</span>
+            <div class="chars" id="drRow1" aria-label="Characters of string 1"></div>
+          </div>
+          <div class="str-row">
+            <span class="str-tag">s2</span>
+            <div class="chars" id="drRow2" aria-label="Characters of string 2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-controls">
+        <button class="btn btn-primary" id="drNext" type="button">Next step →</button>
+        <button class="btn btn-soft" id="drAuto" type="button">Auto play ▶</button>
+        <button class="btn btn-soft" id="drReset" type="button">Reset ↺</button>
+        <span class="step-chip" id="drStatus">Ready · index 0</span>
+      </div>
+
+      <div class="dry-verdict" id="drVerdict" aria-live="polite">
+        <span class="big" id="drVerdictNum">0</span>
+        <span class="vd-text"><b id="drVerdictMsg">—</b><span id="drVerdictSub"></span></span>
+      </div>
+
+      <div class="dry-log" id="drLog" aria-live="polite" aria-label="Step-by-step comparison log"></div>
+    </div>
+  </section>
+
+  <!-- ================= ASCII ================= -->
+  <section class="section reveal" id="ascii">
+    <div class="section-head">
+      <span class="eyebrow">04 · Case 1</span>
+      <h2>Compare using ASCII values</h2>
+      <p class="lede">Characters are secretly numbers. When the first mismatch appears, Java subtracts their ASCII values and returns immediately.</p>
+    </div>
+
+    <div class="grid-3">
       <div class="example-card">
-        <h4>Example 1</h4>
-        <pre><code>String s1 = "Book";
-String s2 = "Books";
-s1.compareTo(s2);</code></pre>
-        <p>First string ends. Compare lengths:<br>
-        <code>4 - 5 = -1</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box">-1</div>
+        <h4><span class="n">EX 1</span> Apple vs Ball</h4>
+        <div class="mini-code">"Apple".compareTo("Ball")</div>
+        <p class="why">First characters differ: <mark>A</mark> vs <mark>B</mark>.<br><span class="eq">65 − 66 = −1</span></p>
+        <div class="result-line">output <b class="neg">−1</b></div>
       </div>
-
       <div class="example-card">
-        <h4>Example 2</h4>
-        <pre><code>String s1 = "Books";
-String s2 = "Book";
-s1.compareTo(s2);</code></pre>
-        <p>Second string ends. Compare lengths:<br>
-        <code>5 - 4 = 1</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box">1</div>
+        <h4><span class="n">EX 2</span> Cat vs Car</h4>
+        <div class="mini-code">"Cat".compareTo("Car")</div>
+        <p class="why">C = C, a = a, then <mark>t</mark> vs <mark>r</mark>.<br><span class="eq">116 − 114 = 2</span></p>
+        <div class="result-line">output <b class="pos">2</b></div>
       </div>
-
       <div class="example-card">
-        <h4>Example 3</h4>
-        <pre><code>String s1 = "Micro";
-String s2 = "Microsoft";
-s1.compareTo(s2);</code></pre>
-        <p>First string ends. Compare lengths:<br>
-        <code>5 - 9 = -4</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box">-4</div>
+        <h4><span class="n">EX 3</span> Computer vs Applications</h4>
+        <div class="mini-code">"Computer".compareTo("Applications")</div>
+        <p class="why">First characters differ: <mark>C</mark> vs <mark>A</mark>.<br><span class="eq">67 − 65 = 2</span></p>
+        <div class="result-line">output <b class="pos">2</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="split">
+        <div>
+          <h3>Values worth memorising</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Character</th><th class="num-cell">ASCII</th><th>Useful to know</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono"><b>A</b></td><td class="num-cell">65</td><td>The uppercase block starts here.</td></tr>
+                <tr><td class="mono"><b>B</b></td><td class="num-cell">66</td><td>One more than A.</td></tr>
+                <tr><td class="mono"><b>C</b></td><td class="num-cell">67</td><td>One more than B.</td></tr>
+                <tr><td class="mono"><b>Z</b></td><td class="num-cell">90</td><td>The uppercase block ends here.</td></tr>
+                <tr><td class="mono"><b>a</b></td><td class="num-cell">97</td><td>Lowercase starts 32 later.</td></tr>
+                <tr><td class="mono"><b>b</b></td><td class="num-cell">98</td><td>One more than a.</td></tr>
+                <tr><td class="mono"><b>c</b></td><td class="num-cell">99</td><td>One more than b.</td></tr>
+                <tr><td class="mono"><b>z</b></td><td class="num-cell">122</td><td>The lowercase block ends here.</td></tr>
+                <tr><td class="mono"><b>0</b></td><td class="num-cell">48</td><td>Digits start before letters.</td></tr>
+                <tr><td class="mono"><b>9</b></td><td class="num-cell">57</td><td>The digit block ends here.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout tip">
+            <span class="ic" aria-hidden="true">🔑</span>
+            <p><b>Uppercase comes before lowercase.</b> <code>'A'</code> is 65 and <code>'a'</code> is 97, so <code>"A".compareTo("a")</code> = 65 − 97 = <b>−32</b>.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3>ASCII mini-lab</h3>
+          <p style="font-size:.9rem;color:var(--muted)">Pick any two characters and watch their values do the work.</p>
+          <div class="ascii-lab">
+            <div class="ascii-inputs">
+              <div class="field">
+                <label for="asciiA">Character 1</label>
+                <input id="asciiA" type="text" value="A" maxlength="1" autocomplete="off" spellcheck="false" aria-label="First character">
+              </div>
+              <button class="btn btn-soft" id="asciiSwap" type="button" aria-label="Swap characters" style="padding:11px 14px">⇄</button>
+              <div class="field">
+                <label for="asciiB">Character 2</label>
+                <input id="asciiB" type="text" value="a" maxlength="1" autocomplete="off" spellcheck="false" aria-label="Second character">
+              </div>
+            </div>
+
+            <div class="ascii-readout">
+              <div class="ascii-char">
+                <span class="g" id="asciiGlyphA">A</span>
+                <span class="c" id="asciiCodeA">65</span>
+              </div>
+              <span class="ascii-op">−</span>
+              <div class="ascii-char">
+                <span class="g" id="asciiGlyphB">a</span>
+                <span class="c" id="asciiCodeB">97</span>
+              </div>
+              <span class="ascii-op">=</span>
+              <span class="ascii-eq" id="asciiDiff"><b>−32</b></span>
+            </div>
+            <p class="ascii-note" id="asciiNote">'A' comes before 'a' → negative result.</p>
+            <div class="ascii-picks" aria-label="Quick character pairs">
+              <span class="picks-label">Quick picks</span>
+              <button class="quick-pick" type="button" data-pair="A,a">A / a</button>
+              <button class="quick-pick" type="button" data-pair="a,A">a / A</button>
+              <button class="quick-pick" type="button" data-pair="Z,z">Z / z</button>
+              <button class="quick-pick" type="button" data-pair="0,9">0 / 9</button>
+            </div>
+            <div class="ascii-ranges" aria-label="ASCII code ranges">
+              <div><span>A–Z</span><b>65–90</b></div>
+              <div><span>a–z</span><b>97–122</b></div>
+              <div><span>0–9</span><b>48–57</b></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Equal Strings</h2>
-    <p>If both strings are exactly the same, the method returns 0.</p>
-    <pre><code>String s1 = "Java";
-String s2 = "Java";
-System.out.println(s1.compareTo(s2));</code></pre>
-    <span class="output-label">Output</span>
-    <div class="output-box">0</div>
-  </section>
+  <!-- ================= PREFIX CASE ================= -->
+  <section class="section reveal" id="prefix">
+    <div class="section-head">
+      <span class="eyebrow">05 · Case 2</span>
+      <h2>When one string runs out</h2>
+      <p class="lede">If the shorter string is a perfect prefix of the longer one, there is no mismatching character. Java falls back to comparing lengths.</p>
+    </div>
 
-  <section class="card">
-    <h2>ASCII Values You Should Know</h2>
-    <table>
-      <tr>
-        <th>Character</th>
-        <th>ASCII Value</th>
-      </tr>
-      <tr><td>A</td><td>65</td></tr>
-      <tr><td>B</td><td>66</td></tr>
-      <tr><td>C</td><td>67</td></tr>
-      <tr><td>Z</td><td>90</td></tr>
-      <tr><td>a</td><td>97</td></tr>
-      <tr><td>b</td><td>98</td></tr>
-      <tr><td>c</td><td>99</td></tr>
-      <tr><td>z</td><td>122</td></tr>
-    </table>
+    <div class="grid-3">
+      <div class="example-card">
+        <h4><span class="n">EX 1</span> Book vs Books</h4>
+        <div class="mini-code">"Book".compareTo("Books")</div>
+        <p class="why">All 4 compared characters match, then <code>"Book"</code> ends.<br><span class="eq">4 − 5 = −1</span></p>
+        <div class="result-line">output <b class="neg">−1</b></div>
+      </div>
+      <div class="example-card">
+        <h4><span class="n">EX 2</span> Books vs Book</h4>
+        <div class="mini-code">"Books".compareTo("Book")</div>
+        <p class="why"><code>"Book"</code> runs out first while the longer string continues.<br><span class="eq">5 − 4 = 1</span></p>
+        <div class="result-line">output <b class="pos">1</b></div>
+      </div>
+      <div class="example-card">
+        <h4><span class="n">EX 3</span> Micro vs Microsoft</h4>
+        <div class="mini-code">"Micro".compareTo("Microsoft")</div>
+        <p class="why"><code>"Micro"</code> is a prefix of <code>"Microsoft"</code>, then it ends.<br><span class="eq">5 − 9 = −4</span></p>
+        <div class="result-line">output <b class="neg">−4</b></div>
+      </div>
+    </div>
 
-    <div class="notice-box">
-      <strong>Note:</strong> Uppercase letters come before lowercase letters.
-      <br><br>
-      <code>'A' = 65</code> and <code>'a' = 97</code>
-      <br>
-      <code>"A".compareTo("a") = 65 - 97 = -32</code>
+    <div class="callout info">
+      <span class="ic" aria-hidden="true">📏</span>
+      <p><b>Prefix rule:</b> the shorter string always comes first — unless the strings are identical. The sign is negative when <code>s1</code> is shorter, positive when <code>s1</code> is longer.</p>
     </div>
   </section>
 
-  <section class="card">
-    <h2>compareTo() vs equals()</h2>
-    <table>
-      <tr>
-        <th>compareTo()</th>
-        <th>equals()</th>
-      </tr>
-      <tr>
-        <td>Returns an <code>int</code></td>
-        <td>Returns a <code>boolean</code></td>
-      </tr>
-      <tr>
-        <td>Checks dictionary order</td>
-        <td>Checks equality only</td>
-      </tr>
-      <tr>
-        <td>Negative, 0, Positive</td>
-        <td><code>true</code> or <code>false</code></td>
-      </tr>
-    </table>
-
-    <h3>Example</h3>
-    <pre><code>String s1 = "Apple";
-String s2 = "Apple";
-String s3 = "Ball";
-
-System.out.println(s1.compareTo(s2));   // 0
-System.out.println(s1.equals(s2));      // true
-
-System.out.println(s1.compareTo(s3));   // -1
-System.out.println(s1.equals(s3));      // false</code></pre>
-  </section>
-
-  <section class="card" style="border-color: var(--primary);">
-    <h2><span style="font-size: 1.5rem;">⭐</span> Exam Shortcut & Memory Trick</h2>
-    <p>Ask yourself these two questions in order:</p>
-    
-    <div class="example-card" style="margin-bottom: 20px; border-left: 4px solid var(--primary);">
-      <span class="badge">Step 1</span>
-      <h4>Is there a different character before either string ends?</h4>
-      <p>✅ <b>Yes</b> → Compare <b>ASCII values</b> of the first different characters.</p>
-      <p>Example: <code>Cat</code> vs <code>Car</code> → <code>t - r</code> → <code>116 - 114 = 2</code></p>
+  <!-- ================= VS EQUALS ================= -->
+  <section class="section reveal" id="vs">
+    <div class="section-head">
+      <span class="eyebrow">06 · Don't mix them up</span>
+      <h2>compareTo() vs equals()</h2>
+      <p class="lede">Both compare strings, but they answer different questions. One tells you the order; the other tells you whether they match.</p>
     </div>
 
-    <div class="example-card" style="margin-bottom: 30px; border-left: 4px solid var(--primary);">
-      <span class="badge">Step 2</span>
-      <h4>Are all compared characters the same and one string ends?</h4>
-      <p>✅ <b>Yes</b> → Compare <b>lengths</b>.</p>
-      <p>Example: <code>Book</code> vs <code>Books</code> → <code>4 - 5 = -1</code></p>
-    </div>
-
-    <h3>The Memory Flowchart</h3>
-    <div class="flowchart">
-      <div class="flow-node">Different character found?</div>
-      <div class="flow-arrow"></div>
-      <div class="flow-label">YES</div>
-      <div class="flow-arrow"></div>
-      <div class="flow-node action">Compare ASCII values</div>
-      
-      <div style="width: 2px; height: 30px; background: transparent; position: relative;">
-        <!-- Connector line to 'NO' -->
-        <div style="position: absolute; top: -115px; left: -140px; border-left: 2px solid var(--border-color); border-bottom: 2px solid var(--border-color); width: 140px; height: 115px; border-bottom-left-radius: 12px; z-index: 1;"></div>
-        <div class="flow-label no" style="position: absolute; top: -50px; left: -140px; transform: translateX(-50%);">NO</div>
-        <div style="position: absolute; top: 0; left: -140px; width: 140px; border-bottom: 2px solid var(--border-color); border-bottom-right-radius: 12px; height: 16px; border-right: 2px solid var(--border-color);"></div>
-        <!-- Arrow head joining main line -->
-        <div style="position: absolute; top: 16px; left: -4px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--border-color); z-index: 2;"></div>
+    <div class="grid-2">
+      <div class="card vs-card">
+        <h3>compareTo() <span class="vs-tag">returns int</span></h3>
+        <p style="color:var(--muted);font-size:.92rem">Answers: <b>“Which comes first?”</b></p>
+        <ul class="check-list">
+          <li><span class="tick">✓</span><span>Returns a <code>negative</code>, <code>0</code>, or <code>positive</code> int.</span></li>
+          <li><span class="tick">✓</span><span>Checks dictionary order <b>and</b> equality.</span></li>
+          <li><span class="tick">✓</span><span>Ideal for sorting: <code>Collections.sort()</code> uses it.</span></li>
+        </ul>
       </div>
+      <div class="card vs-card">
+        <h3>equals() <span class="vs-tag blue">returns boolean</span></h3>
+        <p style="color:var(--muted);font-size:.92rem">Answers: <b>“Are these exactly the same?”</b></p>
+        <ul class="check-list">
+          <li><span class="tick">✓</span><span>Returns exactly <code>true</code> or <code>false</code>.</span></li>
+          <li><span class="tick">✓</span><span>Checks equality only — no ordering information.</span></li>
+          <li><span class="tick">✓</span><span>Ideal for login checks, string matching, and conditionals.</span></li>
+        </ul>
+      </div>
+    </div>
 
-      <div class="flow-node">One string ended?</div>
-      <div class="flow-arrow"></div>
-      <div class="flow-label">YES</div>
-      <div class="flow-arrow"></div>
-      <div class="flow-node action">Compare Lengths</div>
+    <div class="card" style="margin-top:16px">
+      <h3>Side by side</h3>
+      <div class="mini-code"><span class="kw">String</span> s1 = <span class="str">"Apple"</span>;
+<span class="kw">String</span> s2 = <span class="str">"Apple"</span>;
+<span class="kw">String</span> s3 = <span class="str">"Ball"</span>;
+
+System.out.println(s1.compareTo(s2));  <span class="cm">// 0</span>
+System.out.println(s1.equals(s2));     <span class="cm">// true</span>
+
+System.out.println(s1.compareTo(s3));  <span class="cm">// -1</span>
+System.out.println(s1.equals(s3));     <span class="cm">// false</span></div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Common Exam Questions</h2>
-    <p>Click on the questions to reveal the answers and logic.</p>
+  <!-- ================= EXAM ================= -->
+  <section class="section reveal" id="tricks">
+    <div class="section-head">
+      <span class="eyebrow">07 · Exam shortcut</span>
+      <h2>Two questions, one rule</h2>
+      <p class="lede">In an exam, don't panic-calculate. Ask these two questions in order — most questions are solved in seconds.</p>
+    </div>
 
-    <details>
-      <summary><code>"Apple".compareTo("Ball")</code></summary>
-      <div class="details-content">
-        <p>Compare ASCII values of <code>A</code> and <code>B</code>.</p>
-        <p>Answer: <code>65 - 66 = -1</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box" style="margin-bottom:0;">-1</div>
+    <div class="grid-2">
+      <div class="exam-step">
+        <span class="badge">Step 1</span>
+        <div>
+          <h4>Is there a different character before either string ends?</h4>
+          <p><b>Yes</b> → compare the ASCII values of the first mismatch.</p>
+          <p style="margin-top:6px"><code>Cat vs Car</code> → <span class="eq">t − r → 116 − 114 = 2</span></p>
+        </div>
       </div>
-    </details>
+      <div class="exam-step">
+        <span class="badge">Step 2</span>
+        <div>
+          <h4>Are all compared characters equal?</h4>
+          <p><b>Yes</b> → compare the lengths. If the lengths are also equal, the answer is 0.</p>
+          <p style="margin-top:6px"><code>Book vs Books</code> → <span class="eq">4 − 5 = −1</span></p>
+        </div>
+      </div>
+    </div>
 
-    <details>
-      <summary><code>"Book".compareTo("Books")</code></summary>
-      <div class="details-content">
-        <p>No different characters, first string ends. Compare lengths.</p>
-        <p>Answer: <code>4 - 5 = -1</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box" style="margin-bottom:0;">-1</div>
+    <div class="flow-map" aria-label="Decision flowchart for compareTo">
+      <div class="flow-pair">
+        <div class="flow-q"><span>1.</span> Different character found?</div>
+        <div class="flow-arrow">YES ↓</div>
+        <div class="flow-out">Return <code>ASCII(c1) − ASCII(c2)</code> immediately.</div>
       </div>
-    </details>
-
-    <details>
-      <summary><code>"Books".compareTo("Book")</code></summary>
-      <div class="details-content">
-        <p>No different characters, second string ends. Compare lengths.</p>
-        <p>Answer: <code>5 - 4 = 1</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box" style="margin-bottom:0;">1</div>
+      <div class="flow-pair">
+        <div class="flow-q"><span>2.</span> No mismatch, but one string ends?</div>
+        <div class="flow-arrow">YES ↓</div>
+        <div class="flow-out">Return <code>length(s1) − length(s2)</code>.</div>
       </div>
-    </details>
-
-    <details>
-      <summary><code>"Cat".compareTo("Car")</code></summary>
-      <div class="details-content">
-        <p>First different characters are <code>t</code> and <code>r</code>. Compare ASCII values.</p>
-        <p>Answer: <code>116 - 114 = 2</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box" style="margin-bottom:0;">2</div>
+      <div class="flow-pair">
+        <div class="flow-q"><span>3.</span> Nothing differs at all?</div>
+        <div class="flow-arrow">THEN ↓</div>
+        <div class="flow-out">Return <code>0</code> — the strings are identical.</div>
       </div>
-    </details>
-
-    <details>
-      <summary><code>"Micro".compareTo("Microsoft")</code></summary>
-      <div class="details-content">
-        <p>No different characters, first string ends. Compare lengths.</p>
-        <p>Answer: <code>5 - 9 = -4</code></p>
-        <span class="output-label">Output</span>
-        <div class="output-box" style="margin-bottom:0;">-4</div>
-      </div>
-    </details>
+    </div>
+    <p class="flow-note">Ask in order and stop at the first YES. Reach step 3 and the strings are identical.</p>
   </section>
 
-  <div class="rule-box">
-    <h2>One-Line Rule to Remember</h2>
-    <blockquote>
-      "If the first different character exists, compare its <b>ASCII values</b>. If no different character exists and one string is a prefix of the other, compare the <b>lengths</b>."
-    </blockquote>
+  <!-- ================= QUIZ ================= -->
+  <section class="section reveal" id="quiz">
+    <div class="section-head">
+      <span class="eyebrow">08 · Interactive</span>
+      <h2>Predict the output</h2>
+      <p class="lede">Eight rounds. Pick the sign you expect. You'll get instant feedback with the exact working, so every mistake becomes a mini-lesson.</p>
+    </div>
+
+    <div class="card quiz-card">
+      <div class="quiz-top">
+        <span class="quiz-step" id="quizStep">Question 1 of 8</span>
+        <span class="quiz-score" id="quizScore">Score 0 / 8</span>
+      </div>
+      <div class="quiz-track" aria-hidden="true"><div class="quiz-fill" id="quizFill"></div></div>
+
+      <div id="quizPlay">
+        <div class="quiz-q" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+        <button class="btn btn-primary quiz-next" id="quizNext" type="button" hidden>Next question →</button>
+      </div>
+
+      <div class="quiz-final" id="quizSummary" hidden></div>
+    </div>
+  </section>
+
+  <!-- ================= EXAM QUESTIONS ================= -->
+  <section class="section reveal" id="practice">
+    <div class="section-head">
+      <span class="eyebrow">09 · Practice</span>
+      <h2>Common exam questions</h2>
+      <p class="lede">Try to answer before you click. Reveal the working only when you're ready.</p>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>"Apple".compareTo("Ball")</summary>
+        <div class="details-content">
+          <p>First characters differ: <code>A</code> vs <code>B</code>. Compare their ASCII values.</p>
+          <p class="answer-eq">65 − 66 = <b>−1</b> → negative, so "Apple" comes first.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>"Book".compareTo("Books")</summary>
+        <div class="details-content">
+          <p>All compared characters match, then the first string ends. Compare lengths.</p>
+          <p class="answer-eq">4 − 5 = <b>−1</b> → negative, so "Book" comes first.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>"Books".compareTo("Book")</summary>
+        <div class="details-content">
+          <p>All compared characters match, then the second string ends. Compare lengths.</p>
+          <p class="answer-eq">5 − 4 = <b>1</b> → positive, so "Books" comes later.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>"Cat".compareTo("Car")</summary>
+        <div class="details-content">
+          <p>Index 0 and 1 match. At index 2, <code>t</code> differs from <code>r</code>. Compare ASCII values.</p>
+          <p class="answer-eq">116 − 114 = <b>2</b> → positive, so "Cat" comes later.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>"Micro".compareTo("Microsoft")</summary>
+        <div class="details-content">
+          <p>No character mismatch; "Micro" is a prefix and ends first. Compare lengths.</p>
+          <p class="answer-eq">5 − 9 = <b>−4</b> → negative, so "Micro" comes first.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>"java".compareTo("Java")</summary>
+        <div class="details-content">
+          <p>First characters differ: lowercase <code>j</code> (106) vs uppercase <code>J</code> (74).</p>
+          <p class="answer-eq">106 − 74 = <b>32</b> → positive, so "java" comes later.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= ONE LINE RULE ================= -->
+  <div class="section" style="padding-top:0">
+    <div class="rule-box reveal">
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <span class="eyebrow">The one-line rule</span>
+      <h2>If you remember nothing else, remember this.</h2>
+      <blockquote>“If the first different character exists, compare its <b>ASCII values</b>. If no different character exists and one string is a prefix of the other, compare the <b>lengths</b>.”</blockquote>
+    </div>
   </div>
 
-</div>
+  <footer>
+    <span>Java compareTo() · Interactive cheat sheet</span>
+    <span><a href="#lab">Dry Run Lab</a> · <a href="#quiz">Quiz</a> · <a href="#top">Back to top ↑</a></span>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Reveal on scroll ---------- */
+  document.documentElement.classList.add('js');
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ---------- Scroll progress ---------- */
+  var progressBar = document.getElementById('progressBar');
+  function updateProgress() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var ratio = max > 0 ? doc.scrollTop / max : 0;
+    progressBar.style.transform = 'scaleX(' + ratio + ')';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  /* ---------- Theme toggle ---------- */
+  var root = document.documentElement;
+  var themeToggle = document.getElementById('themeToggle');
+  function syncThemeButton() {
+    var isDark = root.dataset.theme === 'dark';
+    themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+  }
+  themeToggle.addEventListener('click', function () {
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('ct-theme', next); } catch (e) {}
+    syncThemeButton();
+  });
+  syncThemeButton();
+
+  /* ---------- Nav active state ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  var navSections = navLinks.map(function (link) {
+    return document.querySelector(link.getAttribute('href'));
+  }).filter(Boolean);
+
+  function updateActiveNav() {
+    var marker = window.scrollY + window.innerHeight * 0.3;
+    var currentId = null;
+    navSections.slice().sort(function (a, b) {
+      return a.offsetTop - b.offsetTop;
+    }).forEach(function (section) {
+      if (section.offsetTop <= marker) { currentId = section.id; }
+    });
+    navLinks.forEach(function (link) {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  window.addEventListener('resize', updateActiveNav);
+  updateActiveNav();
+
+  /* ---------- Small helpers ---------- */
+  function fmt(n) { return n < 0 ? '−' + Math.abs(n) : String(n); }
+  function displayChar(ch) { return ch === ' ' ? '␣' : ch; }
+
+  /* ==========================================================
+     DRY RUN LAB
+     ========================================================== */
+  var drIn1 = document.getElementById('drIn1');
+  var drIn2 = document.getElementById('drIn2');
+  var drRow1 = document.getElementById('drRow1');
+  var drRow2 = document.getElementById('drRow2');
+  var drNext = document.getElementById('drNext');
+  var drAuto = document.getElementById('drAuto');
+  var drReset = document.getElementById('drReset');
+  var drStatus = document.getElementById('drStatus');
+  var drLog = document.getElementById('drLog');
+  var drVerdict = document.getElementById('drVerdict');
+  var drVerdictNum = document.getElementById('drVerdictNum');
+  var drVerdictMsg = document.getElementById('drVerdictMsg');
+  var drVerdictSub = document.getElementById('drVerdictSub');
+
+  var run = null;
+  var autoTimer = null;
+
+  function addLog(text, cls) {
+    var p = document.createElement('p');
+    p.textContent = text;
+    if (cls) { p.className = cls; }
+    run.log.push(p);
+    drLog.appendChild(p);
+    drLog.scrollTop = drLog.scrollHeight;
+  }
+
+  function clearAuto() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    drAuto.textContent = 'Auto play ▶';
+  }
+
+  function buildRow(container, str, which) {
+    container.textContent = '';
+    var len1 = run.s1.length;
+    var len2 = run.s2.length;
+    var minLen = Math.min(len1, len2);
+    var matchCount = run.done ? run.matched : run.i;
+
+    if (str.length === 0) {
+      var emptyChip = document.createElement('span');
+      emptyChip.className = 'end-chip';
+      emptyChip.textContent = 'empty string';
+      container.appendChild(emptyChip);
+    }
+
+    for (var i = 0; i < str.length; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'char';
+
+      if (i < matchCount) { cell.classList.add('match'); }
+      if (!run.done && i === run.i) { cell.classList.add('active'); }
+      if (run.done && run.diffIndex === i) {
+        cell.classList.add(which === 1 ? 'diff-a' : 'diff-b');
+      }
+
+      var glyph = document.createElement('span');
+      glyph.className = 'glyph';
+      glyph.textContent = displayChar(str.charAt(i));
+
+      var codeEl = document.createElement('span');
+      codeEl.className = 'code';
+      codeEl.textContent = str.charCodeAt(i);
+
+      cell.appendChild(glyph);
+      cell.appendChild(codeEl);
+      container.appendChild(cell);
+    }
+
+    var isShorter = str.length === minLen && len1 !== len2;
+    if (isShorter && str.length > 0 && run.i >= minLen) {
+      var endChip = document.createElement('span');
+      endChip.className = 'end-chip';
+      endChip.textContent = 'end';
+      container.appendChild(endChip);
+    }
+  }
+
+  function renderRun() {
+    if (!run) { return; }
+
+    buildRow(drRow1, run.s1, 1);
+    buildRow(drRow2, run.s2, 2);
+
+    if (!run.done) {
+      if (run.phase === 'idle') {
+        drStatus.textContent = 'Ready · index 0';
+      } else if (run.i < Math.min(run.s1.length, run.s2.length)) {
+        drStatus.textContent = 'Comparing index ' + run.i;
+      } else {
+        drStatus.textContent = 'No mismatch · check lengths';
+      }
+      drVerdict.classList.remove('show');
+    }
+
+    drNext.disabled = run.done;
+    drAuto.disabled = run.done;
+
+    if (run.done) {
+      clearAuto();
+      drStatus.textContent = 'Done · returned ' + fmt(run.result);
+      var verdictClass = run.result < 0 ? 'neg' : run.result > 0 ? 'pos' : 'zero';
+      drVerdict.classList.remove('neg', 'zero', 'pos');
+      drVerdict.classList.add('show', verdictClass);
+      drVerdictNum.textContent = fmt(run.result);
+      if (run.result < 0) {
+        drVerdictMsg.textContent = 's1 comes before s2';
+        drVerdictSub.textContent = 'Negative result — s1 is earlier in dictionary order.';
+      } else if (run.result > 0) {
+        drVerdictMsg.textContent = 's1 comes after s2';
+        drVerdictSub.textContent = 'Positive result — s1 is later in dictionary order.';
+      } else {
+        drVerdictMsg.textContent = 'Both strings are equal';
+        drVerdictSub.textContent = 'Zero — every character and both lengths match.';
+      }
+    }
+
+    drLog.scrollTop = drLog.scrollHeight;
+  }
+
+  function finish(result, message) {
+    run.done = true;
+    run.result = result;
+    run.phase = 'done';
+    clearAuto();
+    addLog(message, result === 0 ? 'ok' : 'eq');
+    renderRun();
+  }
+
+  function stepRun() {
+    if (!run || run.done) { return; }
+
+    run.phase = 'compare';
+    var s1 = run.s1;
+    var s2 = run.s2;
+    var i = run.i;
+    var minLen = Math.min(s1.length, s2.length);
+
+    if (i < minLen) {
+      var c1 = s1.charAt(i);
+      var c2 = s2.charAt(i);
+      var code1 = s1.charCodeAt(i);
+      var code2 = s2.charCodeAt(i);
+
+      if (c1 !== c2) {
+        run.diffIndex = i;
+        run.matched = i;
+        addLog('Index ' + i + ': \'' + displayChar(c1) + '\' (' + code1 + ') vs \'' + displayChar(c2) + '\' (' + code2 + ') → mismatch!', 'no');
+        finish(code1 - code2, 'Stop here. ' + code1 + ' − ' + code2 + ' = ' + (code1 - code2) + '. Everything after index ' + i + ' is ignored.');
+        return;
+      }
+
+      run.i = i + 1;
+      addLog('Index ' + i + ': \'' + displayChar(c1) + '\' = \'' + displayChar(c2) + '\' (' + code1 + '). Match — move right.', 'ok');
+
+      if (run.i >= minLen) {
+        addLog('Reached the end of the shorter string. Check the lengths next.', 'muted');
+      }
+      renderRun();
+      return;
+    }
+
+    if (s1.length === s2.length) {
+      run.matched = minLen;
+      finish(0, 'All characters matched and both strings have length ' + s1.length + '. Return 0.');
+    } else {
+      run.matched = minLen;
+      finish(s1.length - s2.length, 'No character mismatch, so compare lengths: ' + s1.length + ' − ' + s2.length + ' = ' + (s1.length - s2.length) + '.');
+    }
+  }
+
+  function resetRun(showReady) {
+    clearAuto();
+    run = {
+      s1: drIn1.value,
+      s2: drIn2.value,
+      i: 0,
+      matched: 0,
+      diffIndex: null,
+      done: false,
+      result: null,
+      phase: 'idle',
+      log: []
+    };
+    drLog.textContent = '';
+    drNext.disabled = false;
+    drAuto.disabled = false;
+    drAuto.textContent = 'Auto play ▶';
+
+    if (showReady !== false) {
+      addLog('Ready. s1 = "' + run.s1 + '", s2 = "' + run.s2 + '". Press "Next step".', 'muted');
+    }
+    renderRun();
+  }
+
+  drNext.addEventListener('click', stepRun);
+
+  drReset.addEventListener('click', function () {
+    resetRun(true);
+  });
+
+  drAuto.addEventListener('click', function () {
+    if (!run || run.done) { return; }
+
+    if (autoTimer) {
+      clearAuto();
+      return;
+    }
+
+    drAuto.textContent = 'Pause ⏸';
+    stepRun();
+    if (!run || run.done) {
+      clearAuto();
+      return;
+    }
+    autoTimer = setInterval(function () {
+      if (!run || run.done) {
+        clearAuto();
+        return;
+      }
+      stepRun();
+    }, 950);
+  });
+
+  drIn1.addEventListener('input', function () { resetRun(false); });
+  drIn2.addEventListener('input', function () { resetRun(false); });
+
+  document.querySelectorAll('.preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      drIn1.value = btn.dataset.a;
+      drIn2.value = btn.dataset.b;
+      resetRun(true);
+    });
+  });
+
+  /* ==========================================================
+     ASCII MINI-LAB
+     ========================================================== */
+  var asciiA = document.getElementById('asciiA');
+  var asciiB = document.getElementById('asciiB');
+  var asciiGlyphA = document.getElementById('asciiGlyphA');
+  var asciiCodeA = document.getElementById('asciiCodeA');
+  var asciiGlyphB = document.getElementById('asciiGlyphB');
+  var asciiCodeB = document.getElementById('asciiCodeB');
+  var asciiDiff = document.getElementById('asciiDiff');
+  var asciiNote = document.getElementById('asciiNote');
+
+  function asciiUpdate() {
+    if (asciiA.value.length > 1) { asciiA.value = asciiA.value.slice(0, 1); }
+    if (asciiB.value.length > 1) { asciiB.value = asciiB.value.slice(0, 1); }
+
+    var a = asciiA.value;
+    var b = asciiB.value;
+
+    asciiGlyphA.textContent = a ? displayChar(a) : '∅';
+    asciiGlyphB.textContent = b ? displayChar(b) : '∅';
+
+    if (!a || !b) {
+      asciiCodeA.textContent = a ? a.charCodeAt(0) : '—';
+      asciiCodeB.textContent = b ? b.charCodeAt(0) : '—';
+      asciiDiff.innerHTML = '<b>—</b>';
+      asciiNote.textContent = 'Type one character in each box to compare them.';
+      return;
+    }
+
+    var ca = a.charCodeAt(0);
+    var cb = b.charCodeAt(0);
+    var diff = ca - cb;
+
+    asciiCodeA.textContent = ca;
+    asciiCodeB.textContent = cb;
+    asciiDiff.innerHTML = '<b>' + fmt(diff) + '</b>';
+    asciiDiff.setAttribute('title', ca + ' − ' + cb + ' = ' + diff);
+
+    if (diff === 0) {
+      asciiNote.textContent = 'Same character, same code → result 0.';
+    } else if (diff < 0) {
+      asciiNote.textContent = '\'' + displayChar(a) + '\' (' + ca + ') comes before \'' + displayChar(b) + '\' (' + cb + ') → negative result.';
+    } else {
+      asciiNote.textContent = '\'' + displayChar(a) + '\' (' + ca + ') comes after \'' + displayChar(b) + '\' (' + cb + ') → positive result.';
+    }
+  }
+
+  asciiA.addEventListener('input', asciiUpdate);
+  asciiB.addEventListener('input', asciiUpdate);
+  document.getElementById('asciiSwap').addEventListener('click', function () {
+    var temp = asciiA.value;
+    asciiA.value = asciiB.value;
+    asciiB.value = temp;
+    asciiUpdate();
+  });
+
+  document.querySelectorAll('.quick-pick').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pair = btn.dataset.pair.split(',');
+      asciiA.value = pair[0];
+      asciiB.value = pair[1];
+      asciiUpdate();
+    });
+  });
+
+  /* ==========================================================
+     QUIZ
+     ========================================================== */
+  var quizData = [
+    { a: 'apple', b: 'banana' },
+    { a: 'Ball', b: 'Apple' },
+    { a: 'Cat', b: 'Car' },
+    { a: 'Java', b: 'Java' },
+    { a: 'Book', b: 'Books' },
+    { a: 'Zebra', b: 'apple' },
+    { a: 'Micro', b: 'Microsoft' },
+    { a: 'a', b: 'A' }
+  ];
+
+  var quizStep = document.getElementById('quizStep');
+  var quizScoreEl = document.getElementById('quizScore');
+  var quizFill = document.getElementById('quizFill');
+  var quizQuestion = document.getElementById('quizQuestion');
+  var quizOptions = document.getElementById('quizOptions');
+  var quizFeedback = document.getElementById('quizFeedback');
+  var quizNext = document.getElementById('quizNext');
+  var quizPlay = document.getElementById('quizPlay');
+  var quizSummary = document.getElementById('quizSummary');
+
+  var qIndex = 0;
+  var score = 0;
+  var answered = false;
+
+  function compareStrings(a, b) {
+    var n = Math.min(a.length, b.length);
+    for (var i = 0; i < n; i++) {
+      if (a.charAt(i) !== b.charAt(i)) {
+        return a.charCodeAt(i) - b.charCodeAt(i);
+      }
+    }
+    return a.length - b.length;
+  }
+
+  function explain(a, b) {
+    var n = Math.min(a.length, b.length);
+    for (var i = 0; i < n; i++) {
+      var ca = a.charCodeAt(i);
+      var cb = b.charCodeAt(i);
+      if (ca !== cb) {
+        return 'At index ' + i + ', <code>\'' + displayChar(a.charAt(i)) + '\'</code> (' + ca + ') and <code>\'' + displayChar(b.charAt(i)) + '\'</code> (' + cb + ') differ. Java returns <b>' + ca + ' − ' + cb + ' = ' + fmt(ca - cb) + '</b> and stops there.';
+      }
+    }
+    if (a.length === b.length) {
+      return 'Every character matches and both lengths are equal. The result is <b>0</b>.';
+    }
+    return 'No character mismatch, so Java compares lengths: <b>' + a.length + ' − ' + b.length + ' = ' + fmt(a.length - b.length) + '</b>.';
+  }
+
+  function updateQuizMeta() {
+    quizStep.textContent = 'Question ' + (qIndex + 1) + ' of ' + quizData.length;
+    quizScoreEl.textContent = 'Score ' + score + ' / ' + quizData.length;
+    quizFill.style.width = (answered ? ((qIndex + 1) / quizData.length) * 100 : (qIndex / quizData.length) * 100) + '%';
+  }
+
+  function renderQuestion() {
+    answered = false;
+    var q = quizData[qIndex];
+
+    quizQuestion.innerHTML = '<span class="q-label">Predict the sign →</span><b>"' + q.a + '"</b>.compareTo(<b>"' + q.b + '"</b>)';
+    quizOptions.innerHTML =
+      '<button class="quiz-opt" type="button" data-val="-1">' +
+        '<span class="opt-sym">&lt; 0</span><span class="opt-name">Negative</span><span class="opt-sub">s1 comes first</span>' +
+      '</button>' +
+      '<button class="quiz-opt" type="button" data-val="0">' +
+        '<span class="opt-sym">0</span><span class="opt-name">Zero</span><span class="opt-sub">same string</span>' +
+      '</button>' +
+      '<button class="quiz-opt" type="button" data-val="1">' +
+        '<span class="opt-sym">&gt; 0</span><span class="opt-name">Positive</span><span class="opt-sub">s1 comes later</span>' +
+      '</button>';
+
+    quizFeedback.className = 'feedback';
+    quizFeedback.textContent = '';
+    quizNext.hidden = true;
+    quizNext.textContent = qIndex === quizData.length - 1 ? 'See results →' : 'Next question →';
+
+    quizOptions.querySelectorAll('.quiz-opt').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        answerQuestion(Number(btn.dataset.val), btn);
+      });
+    });
+
+    updateQuizMeta();
+  }
+
+  function answerQuestion(choice, chosenBtn) {
+    if (answered) { return; }
+    answered = true;
+
+    var q = quizData[qIndex];
+    var actual = compareStrings(q.a, q.b);
+    var correctSign = actual < 0 ? -1 : actual > 0 ? 1 : 0;
+    var isCorrect = choice === correctSign;
+
+    quizOptions.querySelectorAll('.quiz-opt').forEach(function (btn) {
+      btn.disabled = true;
+      var val = Number(btn.dataset.val);
+      if (val === correctSign) { btn.classList.add('correct'); }
+    });
+
+    if (!isCorrect && chosenBtn) { chosenBtn.classList.add('wrong'); }
+
+    if (isCorrect) {
+      score += 1;
+      quizFeedback.className = 'feedback show good';
+      quizFeedback.innerHTML = '<b>Correct!</b> ' + explain(q.a, q.b);
+    } else {
+      quizFeedback.className = 'feedback show bad';
+      quizFeedback.innerHTML = '<b>Not quite.</b> ' + explain(q.a, q.b);
+    }
+
+    quizNext.hidden = false;
+    updateQuizMeta();
+  }
+
+  function finishQuiz() {
+    var total = quizData.length;
+    var message;
+    if (score === total) {
+      message = 'Perfect score. You have completely mastered compareTo().';
+    } else if (score >= total - 2) {
+      message = 'Strong work. Re-read the two cases and you are exam-ready.';
+    } else if (score >= total / 2) {
+      message = 'Good progress. Run the Dry Run Lab on the ones you missed.';
+    } else {
+      message = 'Keep going — step through a few examples in the Dry Run Lab, then try again.';
+    }
+
+    quizStep.textContent = 'Results';
+    quizScoreEl.textContent = 'Score ' + score + ' / ' + total;
+    quizFill.style.width = '100%';
+    quizPlay.hidden = true;
+    quizSummary.hidden = false;
+    quizSummary.innerHTML =
+      '<h4>Quiz complete</h4>' +
+      '<div class="final-num">' + score + ' / ' + total + '</div>' +
+      '<p>' + message + '</p>' +
+      '<button class="btn btn-primary" type="button" id="quizRestart">Try again ↺</button>';
+
+    document.getElementById('quizRestart').addEventListener('click', function () {
+      qIndex = 0;
+      score = 0;
+      quizSummary.hidden = true;
+      quizSummary.innerHTML = '';
+      quizPlay.hidden = false;
+      renderQuestion();
+    });
+  }
+
+  quizNext.addEventListener('click', function () {
+    if (!answered) { return; }
+    qIndex += 1;
+    if (qIndex >= quizData.length) {
+      finishQuiz();
+    } else {
+      renderQuestion();
+    }
+  });
+
+  /* ==========================================================
+     INIT
+     ========================================================== */
+  resetRun(true);
+  asciiUpdate();
+  renderQuestion();
+})();
+</script>
 
 </body>
 </html>
